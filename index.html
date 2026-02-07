@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For My Love 🌹</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+body{min-height:100vh;background:linear-gradient(135deg,#ff4f7b,#ff9aa2);overflow:hidden;color:#fff}
+
+/* tap screen */
+#start{
+  position:fixed;inset:0;
+  background:linear-gradient(135deg,#ff4f7b,#ff9aa2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.8rem;font-weight:600;z-index:20;
+}
+
+/* screens */
+.screen{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:92%;max-width:430px;
+  text-align:center;display:none;
+  animation:fadeUp 1.2s ease
+}
+.screen.active{display:block}
+
+h1{font-size:2.2rem;margin-bottom:1rem}
+p{font-size:1.05rem;line-height:1.7;min-height:120px}
+
+button{
+  margin-top:1.2rem;padding:12px 28px;
+  border-radius:30px;border:none;
+  background:#fff;color:#ff3f7f;
+  font-size:1rem;font-weight:600;
+  box-shadow:0 10px 25px rgba(0,0,0,.25);
+}
+
+.cursor::after{content:'|';animation:blink 1s infinite}
+
+.photo-box{
+  width:100%;height:240px;border-radius:20px;
+  overflow:hidden;margin:1.2rem 0;
+  box-shadow:0 15px 30px rgba(0,0,0,.35)
+}
+.photo-box img{
+  width:100%;height:100%;object-fit:cover;
+  animation:zoom 8s ease-in-out infinite
+}
+
+.rose{
+  position:fixed;bottom:-30px;
+  animation:float linear forwards;
+  pointer-events:none
+}
+
+canvas{
+  position:fixed;inset:0;
+  pointer-events:none
+}
+
+.meow{
+  position:fixed;bottom:20px;right:20px;
+  background:rgba(255,255,255,.9);
+  color:#ff3f7f;padding:10px 16px;
+  border-radius:20px;font-weight:600;
+  display:none;z-index:10
+}
+
+@keyframes blink{50%{opacity:0}}
+@keyframes float{to{transform:translateY(-120vh) rotate(360deg);opacity:0}}
+@keyframes fadeUp{from{opacity:0;transform:translate(-50%,-40%)}}
+@keyframes zoom{50%{transform:scale(1.1)}}
+</style>
+</head>
+
+<body>
+
+<div id="start">Tap to begin 👻 </div>
+
+<canvas id="fireworks"></canvas>
+<div class="meow" id="meowBox">meow 🐾</div>
+
+<audio id="music" loop src="music.mp3"></audio>
+<audio id="meowSound" src="meow.mp3"></audio>
+
+<div class="screen active" id="s1">
+<h1>Hi mera baccha 🥺!</h1>
+<p id="t1" class="cursor"></p>
+<button onclick="next(1)">Open😘 </button>
+</div>
+
+<div class="screen" id="s2">
+<h1>Happy Rose Day 🌹</h1>
+<p id="t2" class="cursor"></p>
+<button onclick="next(2)">Next 💌</button>
+</div>
+
+<div class="screen" id="s3">
+<h1>YOUR DIGITAL FOOTPRINT✨</h1>
+<div class="photo-box"><img id="slide" src="image1.jpg"></div>
+<p id="t3" class="cursor"></p>
+<button onclick="next(3)">love you kitten 😻</button>
+</div>
+
+<div class="screen" id="s4">
+<h1>Gonna love you alot kitten 😝</h1>
+<p id="t4" class="cursor"></p>
+</div>
+
+<script>
+/* start */
+const start=document.getElementById("start");
+const music=document.getElementById("music");
+start.onclick=()=>{
+  start.style.display="none";
+  music.play();
+  startTyping(1);
+}
+
+/* navigation */
+function next(n){
+  document.getElementById('s'+n).classList.remove('active');
+  document.getElementById('s'+(n+1)).classList.add('active');
+  startTyping(n+1);
+}
+
+/* typing */
+const texts={
+1:"I made this just for you…\nOpen it kitten 😽",
+2:"You are obsessed with me.\nPassionate about us.\nAnd the way you treat me… 🥺🥺",
+3:"aur photo bhejte rhena ese h 😎,\n1 feet pic a day\nI that's all it need.",
+4:"To love is to suffer and \nthere can be no \nlove otherwise ✨"
+};
+
+function startTyping(n){
+  const e=document.getElementById('t'+n);
+  let i=0;e.innerHTML='';
+  const t=setInterval(()=>{
+    e.innerHTML+=texts[n].charAt(i++);
+    if(i>=texts[n].length)clearInterval(t);
+  },60);
+}
+
+/* slideshow */
+const photos=['image1.jpg','image2.jpg','image3.jpg'];
+let idx=0;
+setInterval(()=>{
+  if(document.getElementById('slide')){
+    idx=(idx+1)%photos.length;
+    document.getElementById('slide').src=photos[idx];
+  }
+},3500);
+
+/* roses */
+setInterval(()=>{
+  const r=document.createElement('div');
+  r.className='rose';
+  r.innerHTML='🌹';
+  r.style.left=Math.random()*100+'vw';
+  r.style.fontSize=16+Math.random()*20+'px';
+  r.style.animationDuration=4+Math.random()*4+'s';
+  document.body.appendChild(r);
+  setTimeout(()=>r.remove(),8000);
+},350);
+
+/* fireworks */
+const c=document.getElementById('fireworks'),ctx=c.getContext('2d');
+function resize(){c.width=innerWidth;c.height=innerHeight}
+resize();addEventListener('resize',resize);
+let particles=[];
+c.addEventListener('click',e=>{
+  for(let i=0;i<40;i++)
+    particles.push({x:e.clientX,y:e.clientY,dx:(Math.random()-.5)*6,dy:(Math.random()-.5)*6,l:60});
+});
+(function anim(){
+  ctx.clearRect(0,0,c.width,c.height);
+  particles.forEach((p,i)=>{
+    p.x+=p.dx;p.y+=p.dy;p.l--;
+    ctx.fillStyle="#fff";ctx.fillRect(p.x,p.y,2,2);
+    if(p.l<=0)particles.splice(i,1);
+  });
+  requestAnimationFrame(anim);
+})();
+
+/* meow */
+let taps=0,timer;
+document.body.addEventListener('click',()=>{
+  taps++;clearTimeout(timer);
+  timer=setTimeout(()=>taps=0,600);
+  if(taps===2){
+    meowBox.style.display='block';
+    meowSound.play();
+    setTimeout(()=>meowBox.style.display='none',2000);
+    taps=0;
+  }
+});
+</script>
+
+</body>
+</html>
